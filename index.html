@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#05070a">
+  <meta name="description" content="Explore aggregate workplace comfort signals from a 1,000-reading snapshot through 19 May 2019. Public date-level views begin 16 May.">
+  <meta property="og:title" content="Working Environment Dashboard">
+  <meta property="og:description" content="An interactive, privacy-aware view of aggregate workplace comfort signals through 19 May 2019.">
+  <meta property="og:type" content="website">
+  <title>Working Environment Dashboard</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f5f8fb;
+      --muted: #9aa8b8;
+      --faint: #657383;
+      --surface: rgba(13, 18, 25, 0.78);
+      --surface-strong: #0d1219;
+      --line: rgba(151, 178, 202, 0.16);
+      --cyan: #76f7e7;
+      --blue: #70a7ff;
+      --violet: #9b8cff;
+      --lime: #bdfb9e;
+      --max: 1180px;
+      --radius-lg: 30px;
+      --radius-md: 22px;
+      --radius-sm: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: #05070a;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 82% 8%, rgba(82, 112, 255, 0.13), transparent 30rem),
+        radial-gradient(circle at 18% 28%, rgba(75, 241, 220, 0.08), transparent 28rem),
+        linear-gradient(180deg, #05070a 0%, #070a0f 52%, #05070a 100%);
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    body::before {
+      opacity: 0.56;
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,0.94) 0 1px, transparent 1.35px),
+        radial-gradient(circle, rgba(118,247,231,0.7) 0 1px, transparent 1.45px),
+        radial-gradient(circle, rgba(112,167,255,0.58) 0 1px, transparent 1.45px);
+      background-size: 91px 91px, 137px 137px, 181px 181px;
+      background-position: 11px 7px, 57px 43px, 97px 21px;
+      mask-image: linear-gradient(to bottom, black 0%, rgba(0,0,0,0.8) 60%, transparent 100%);
+    }
+
+    body::after {
+      opacity: 0.025;
+      background-image: linear-gradient(rgba(255,255,255,0.8) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.8) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at 50% 20%, black, transparent 70%);
+    }
+
+    a {
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--cyan);
+      outline-offset: 4px;
+      border-radius: 6px;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 100;
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: #03100e;
+      background: var(--cyan);
+      font-weight: 800;
+      transform: translateY(-160%);
+      transition: transform 160ms ease;
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
+    .shell {
+      width: min(calc(100% - 40px), var(--max));
+      margin-inline: auto;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      background: rgba(5, 7, 10, 0.76);
+      backdrop-filter: blur(18px) saturate(140%);
+    }
+
+    .nav {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      width: 34px;
+      aspect-ratio: 1;
+      position: relative;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(118,247,231,0.35);
+      border-radius: 50%;
+      box-shadow: inset 0 0 20px rgba(118,247,231,0.08), 0 0 20px rgba(118,247,231,0.07);
+    }
+
+    .brand-mark::before,
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+    }
+
+    .brand-mark::before {
+      width: 6px;
+      height: 6px;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+    }
+
+    .brand-mark::after {
+      width: 20px;
+      height: 8px;
+      border-top: 1px solid var(--blue);
+      transform: rotate(-24deg);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 650;
+      transition: color 160ms ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    .nav-cta {
+      padding: 9px 14px;
+      border: 1px solid rgba(118,247,231,0.24);
+      border-radius: 999px;
+      background: rgba(118,247,231,0.07);
+    }
+
+    .hero {
+      min-height: 710px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(330px, 0.85fr);
+      align-items: center;
+      gap: clamp(48px, 7vw, 100px);
+      padding-block: 90px 76px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 22px;
+      color: var(--cyan);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 16px currentColor;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      max-width: 780px;
+      margin-bottom: 26px;
+      font-size: clamp(3.2rem, 7vw, 6.7rem);
+      font-weight: 820;
+      letter-spacing: -0.07em;
+      line-height: 0.92;
+    }
+
+    .gradient-word {
+      color: transparent;
+      background: linear-gradient(105deg, var(--cyan) 0%, #a8cbff 55%, var(--violet) 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+    }
+
+    .hero-copy > p:not(.eyebrow) {
+      max-width: 650px;
+      margin-bottom: 32px;
+      color: #b3bdc9;
+      font-size: clamp(1rem, 2vw, 1.18rem);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .button {
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 19px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 780;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+    }
+
+    .button-primary {
+      color: #03100e;
+      background: var(--cyan);
+      box-shadow: 0 12px 36px rgba(118,247,231,0.16);
+    }
+
+    .button-secondary {
+      color: var(--ink);
+      border-color: var(--line);
+      background: rgba(255,255,255,0.035);
+    }
+
+    .arrow {
+      font-size: 1.1em;
+      transition: transform 160ms ease;
+    }
+
+    .button:hover .arrow {
+      transform: translateX(3px);
+    }
+
+    .orbit-stage {
+      min-height: 470px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      isolation: isolate;
+    }
+
+    .orbit-glow {
+      position: absolute;
+      width: min(90%, 430px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(118,247,231,0.13), rgba(112,167,255,0.06) 42%, transparent 68%);
+      filter: blur(10px);
+      z-index: -2;
+    }
+
+    .orbit-ring,
+    .orbit-ring::before,
+    .orbit-ring::after {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(138, 179, 229, 0.22);
+    }
+
+    .orbit-ring {
+      width: min(92%, 420px);
+      aspect-ratio: 1;
+      transform: rotate(62deg) scaleY(0.42);
+      box-shadow: 0 0 40px rgba(112,167,255,0.07);
+      animation: orbit-breathe 6s ease-in-out infinite alternate;
+    }
+
+    .orbit-ring::before,
+    .orbit-ring::after {
+      content: "";
+      inset: 15%;
+    }
+
+    .orbit-ring::after {
+      inset: -20%;
+      border-color: rgba(118,247,231,0.1);
+    }
+
+    .orbit-dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 9px;
+      height: 9px;
+      margin: -5px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 18px var(--cyan);
+      animation: orbit-dot 12s linear infinite;
+    }
+
+    .pulse-card {
+      width: min(76%, 312px);
+      position: relative;
+      z-index: 3;
+      padding: 26px;
+      border: 1px solid rgba(151,178,202,0.18);
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(18,25,34,0.92), rgba(8,12,17,0.83));
+      box-shadow: 0 28px 90px rgba(0,0,0,0.5), inset 0 1px rgba(255,255,255,0.045);
+      backdrop-filter: blur(18px);
+    }
+
+    .card-kicker {
+      margin-bottom: 18px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 780;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .pulse-value {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 22px;
+      font-size: 3.3rem;
+      font-weight: 800;
+      letter-spacing: -0.06em;
+      line-height: 1;
+    }
+
+    .pulse-value span {
+      color: var(--muted);
+      font-size: 0.9rem;
+      letter-spacing: 0;
+    }
+
+    .pulse-track {
+      height: 7px;
+      margin-bottom: 13px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.07);
+      overflow: hidden;
+    }
+
+    .pulse-track span {
+      width: 90.8%;
+      height: 100%;
+      display: block;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--cyan), var(--blue));
+      box-shadow: 0 0 16px rgba(118,247,231,0.36);
+    }
+
+    .pulse-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.83rem;
+    }
+
+    .snapshot-badge {
+      position: absolute;
+      right: 2%;
+      bottom: 7%;
+      z-index: 4;
+      padding: 12px 15px;
+      border: 1px solid rgba(189,251,158,0.2);
+      border-radius: 16px;
+      color: #d9ffc8;
+      background: rgba(15, 29, 21, 0.78);
+      font-size: 0.75rem;
+      font-weight: 720;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+      backdrop-filter: blur(14px);
+    }
+
+    .snapshot-badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      display: inline-block;
+      margin-right: 7px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 10px rgba(189,251,158,0.7);
+    }
+
+    .section {
+      padding-block: 88px;
+    }
+
+    .section-header {
+      max-width: 720px;
+      margin-bottom: 36px;
+    }
+
+    .section-label {
+      margin-bottom: 12px;
+      color: var(--cyan);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin-bottom: 15px;
+      font-size: clamp(2rem, 5vw, 4.2rem);
+      font-weight: 800;
+      letter-spacing: -0.055em;
+      line-height: 1;
+    }
+
+    .section-header p {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .metric {
+      min-height: 174px;
+      position: relative;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background:
+        radial-gradient(circle at 100% 0%, rgba(112,167,255,0.1), transparent 45%),
+        var(--surface);
+      box-shadow: inset 0 1px rgba(255,255,255,0.035);
+      overflow: hidden;
+    }
+
+    .metric::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 58px;
+      height: 58px;
+      border-top: 1px solid rgba(118,247,231,0.23);
+      border-right: 1px solid rgba(118,247,231,0.23);
+      border-radius: 0 var(--radius-md) 0 58px;
+    }
+
+    .metric-label {
+      margin-bottom: 16px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 680;
+    }
+
+    .metric-value {
+      margin-bottom: 8px;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 790;
+      letter-spacing: -0.06em;
+      line-height: 1;
+    }
+
+    .metric-value small {
+      color: var(--muted);
+      font-size: 0.38em;
+      letter-spacing: 0;
+    }
+
+    .metric-detail {
+      margin: 0;
+      color: var(--faint);
+      font-size: 0.78rem;
+    }
+
+    .dashboard-wrap {
+      position: relative;
+      padding: 8px;
+      border: 1px solid rgba(118,247,231,0.18);
+      border-radius: var(--radius-lg);
+      background:
+        linear-gradient(90deg, rgba(118,247,231,0.62), rgba(112,167,255,0.5), rgba(155,140,255,0.55)) top / calc(100% - 56px) 1px no-repeat,
+        rgba(10, 14, 20, 0.84);
+      box-shadow: 0 30px 100px rgba(0,0,0,0.42), 0 0 70px rgba(76,142,255,0.05);
+    }
+
+    .dashboard-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 14px 16px 18px;
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .window-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #43505d;
+    }
+
+    .window-dots span:first-child { background: var(--cyan); }
+    .window-dots span:nth-child(2) { background: var(--blue); }
+
+    .toolbar-copy {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .external-link {
+      color: var(--cyan);
+      font-size: 0.78rem;
+      font-weight: 750;
+      text-underline-offset: 4px;
+      white-space: nowrap;
+    }
+
+    .dashboard-frame {
+      width: 100%;
+      height: min(1180px, 85vh);
+      min-height: 760px;
+      display: block;
+      border: 0;
+      border-radius: 22px;
+      background: #0b0e12;
+    }
+
+    .context-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 14px;
+    }
+
+    .context-card {
+      padding: clamp(26px, 4vw, 42px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+    }
+
+    .context-card h3 {
+      margin-bottom: 14px;
+      font-size: 1.35rem;
+      letter-spacing: -0.025em;
+    }
+
+    .context-card p,
+    .context-card li {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .context-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .context-card ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .context-card li + li {
+      margin-top: 10px;
+    }
+
+    .source-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      color: var(--faint);
+      font-size: 0.78rem;
+    }
+
+    .source-line::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      flex: 0 0 auto;
+      border: 2px solid var(--blue);
+      border-radius: 50%;
+    }
+
+    footer {
+      padding-block: 30px 50px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .footer-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      color: var(--faint);
+      font-size: 0.78rem;
+    }
+
+    @keyframes orbit-breathe {
+      from { opacity: 0.62; filter: drop-shadow(0 0 5px rgba(112,167,255,0.15)); }
+      to { opacity: 1; filter: drop-shadow(0 0 13px rgba(118,247,231,0.25)); }
+    }
+
+    @keyframes orbit-dot {
+      from { transform: rotate(0deg) translateX(207px) rotate(0deg); }
+      to { transform: rotate(360deg) translateX(207px) rotate(-360deg); }
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding-top: 72px;
+      }
+
+      .orbit-stage {
+        min-height: 410px;
+      }
+
+      .metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .context-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .shell {
+        width: min(calc(100% - 24px), var(--max));
+      }
+
+      .site-header {
+        position: static;
+      }
+
+      .nav {
+        min-height: 64px;
+      }
+
+      .brand span:last-child {
+        max-width: 150px;
+        line-height: 1.2;
+      }
+
+      .nav-links li:not(:last-child) {
+        display: none;
+      }
+
+      .hero {
+        min-height: auto;
+        gap: 30px;
+        padding-block: 62px 44px;
+      }
+
+      h1 {
+        font-size: clamp(3rem, 16vw, 4.5rem);
+      }
+
+      .orbit-stage {
+        min-height: 350px;
+      }
+
+      .orbit-ring {
+        width: 315px;
+      }
+
+      .orbit-dot {
+        animation-name: orbit-dot-mobile;
+      }
+
+      .pulse-card {
+        width: min(78%, 280px);
+      }
+
+      .snapshot-badge {
+        right: 1%;
+        bottom: 2%;
+      }
+
+      .section {
+        padding-block: 64px;
+      }
+
+      .metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .metric {
+        min-height: 150px;
+      }
+
+      .dashboard-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .dashboard-frame {
+        height: 900px;
+        min-height: 0;
+      }
+
+      .footer-row {
+        flex-direction: column;
+      }
+    }
+
+    @keyframes orbit-dot-mobile {
+      from { transform: rotate(0deg) translateX(155px) rotate(0deg); }
+      to { transform: rotate(360deg) translateX(155px) rotate(-360deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to dashboard overview</a>
+
+  <header class="site-header">
+    <nav class="nav shell" aria-label="Primary navigation">
+      <a class="brand" href="#top" aria-label="Working Environment Dashboard home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Environment Intelligence</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#signals">Signals</a></li>
+        <li><a href="#method">Method</a></li>
+        <li><a class="nav-cta" href="#dashboard">Explore dashboard</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero shell" id="top">
+      <div class="hero-copy">
+        <p class="eyebrow">Workplace comfort · 2019 snapshot</p>
+        <h1>See the room in <span class="gradient-word">motion.</span></h1>
+        <p>Explore how temperature, thermal sensation, sound, light and air quality moved across a 1,000-reading source snapshot through 19 May 2019. Public date-level views begin 16 May.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#dashboard">Open interactive dashboard <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="button button-secondary" href="#method">How to read the data</a>
+        </div>
+      </div>
+
+      <div class="orbit-stage" aria-label="Thermal comfort snapshot: 90.8 percent of readings were in the neutral PMV band">
+        <div class="orbit-glow" aria-hidden="true"></div>
+        <div class="orbit-ring" aria-hidden="true"></div>
+        <div class="orbit-dot" aria-hidden="true"></div>
+        <div class="pulse-card">
+          <p class="card-kicker">Thermal comfort pulse</p>
+          <div class="pulse-value">90.8<span>% neutral PMV</span></div>
+          <div class="pulse-track" aria-hidden="true"><span></span></div>
+          <p class="pulse-note">Share of all readings inside the dashboard’s neutral comfort band.</p>
+        </div>
+        <div class="snapshot-badge">1,000 source readings</div>
+      </div>
+    </section>
+
+    <section class="section shell" id="signals">
+      <div class="section-header">
+        <p class="section-label">Environment pulse</p>
+        <h2>Five signals, one shared picture.</h2>
+        <p>These default-view values reconcile to the complete source snapshot. Use the interactive filters below to investigate individual dates and time windows.</p>
+      </div>
+
+      <div class="metrics" aria-label="Headline workplace sensor metrics">
+        <article class="metric">
+          <p class="metric-label">Recorded readings</p>
+          <p class="metric-value">1,000</p>
+          <p class="metric-detail">Source snapshot through 19 May 2019</p>
+        </article>
+        <article class="metric">
+          <p class="metric-label">Average temperature</p>
+          <p class="metric-value">23.42 <small>°C</small></p>
+          <p class="metric-detail">Across all recorded readings</p>
+        </article>
+        <article class="metric">
+          <p class="metric-label">Neutral thermal comfort</p>
+          <p class="metric-value">90.8<small>%</small></p>
+          <p class="metric-detail">Readings in the neutral PMV band</p>
+        </article>
+        <article class="metric">
+          <p class="metric-label">Average CO₂</p>
+          <p class="metric-value">507.5 <small>ppm</small></p>
+          <p class="metric-detail">Measured concentration</p>
+        </article>
+        <article class="metric">
+          <p class="metric-label">Average sound level</p>
+          <p class="metric-value">44.8 <small>dB</small></p>
+          <p class="metric-detail">Sound pressure level</p>
+        </article>
+        <article class="metric">
+          <p class="metric-label">Average illuminance</p>
+          <p class="metric-value">39.6 <small>lux</small></p>
+          <p class="metric-detail">Includes recorded zero-lux readings</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section shell" id="dashboard">
+      <div class="section-header">
+        <p class="section-label">Interactive data experience</p>
+        <h2>Follow every signal.</h2>
+        <p>Change the date scope or time window to update every KPI, chart, insight and table. Hover or focus chart marks to inspect exact values.</p>
+      </div>
+
+      <div class="dashboard-wrap">
+        <div class="dashboard-toolbar">
+          <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <p class="toolbar-copy">Published snapshot · latest observation 19 May 2019</p>
+          <a class="external-link" href="./dashboard-artifact.html" target="_blank" rel="noopener">Open full-screen <span aria-hidden="true">↗</span></a>
+        </div>
+        <iframe class="dashboard-frame" src="./dashboard-artifact.html" title="Interactive Working Environment Dashboard"></iframe>
+      </div>
+    </section>
+
+    <section class="section shell" id="method">
+      <div class="section-header">
+        <p class="section-label">Read with context</p>
+        <h2>Designed for exploration, grounded in the source.</h2>
+      </div>
+
+      <div class="context-grid">
+        <article class="context-card">
+          <h3>What this experience shows</h3>
+          <p>The dashboard combines hourly patterns, thermal-comfort composition, sound bands, lighting and CO₂ into one filterable view. The headline cards answer “what happened?” while the charts help explain “when and how?”</p>
+          <p class="source-line">Source: building_comfort_data.csv · 1,000 recorded rows</p>
+        </article>
+        <aside class="context-card">
+          <h3>Keep in mind</h3>
+          <ul>
+            <li>This is a published 2019 snapshot, not a live sensor feed.</li>
+            <li>Public date-level views begin 16 May; buckets below 10 readings are suppressed.</li>
+            <li>Duplicate and zero-lux values remain visible and are documented in Data trust.</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-row shell">
+      <span>Working Environment Dashboard</span>
+      <span>Public aggregate snapshot · through 19 May 2019</span>
+    </div>
+  </footer>
+</body>
+</html>
